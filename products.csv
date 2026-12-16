@@ -1,21 +1,23 @@
-Product,Category,Stock,Units_Sold_7_Days,Price
-Parle-G,Biscuits,100,10,10
-Good Day,Biscuits,80,35,20
-Oreo,Biscuits,60,40,30
-Hide and Seek,Biscuits,90,8,30
-Marie Gold,Biscuits,70,25,10
-Jim Jam,Biscuits,45,18,20
-Dark Fantasy,Biscuits,55,12,40
-Monaco,Biscuits,85,30,10
-Lays,Snacks,100,50,20
-Kurkure,Snacks,90,45,20
-Haldiram Bhujia,Snacks,75,12,50
-Uncle Chips,Snacks,80,15,20
-Popcorn,Snacks,50,5,30
-Bingo Mad Angles,Snacks,65,28,20
-Coca Cola,Beverages,60,35,40
-Frooti,Beverages,70,20,10
-Amul Milk,Dairy,40,55,30
-Amul Butter,Dairy,35,15,60
-Tata Salt,Staples,90,22,25
-Maggi,Noodles,110,48,15
+Product,Category,Stock,Units_Sold_7_Days,Price,Expiry_Date,Damaged_Units
+Parle-G,Biscuits,100,10,10,2027-01-15,2
+Good Day,Biscuits,80,35,20,2027-03-20,1
+Oreo,Biscuits,60,40,30,2027-02-10,0
+Hide and Seek,Biscuits,90,8,30,2026-12-10,3
+Marie Gold,Biscuits,70,25,10,2027-04-15,0
+Jim Jam,Biscuits,45,18,20,2027-01-05,1
+Dark Fantasy,Biscuits,55,12,40,2027-02-25,2
+Monaco,Biscuits,85,30,10,2027-03-10,0
+Lays,Snacks,100,50,20,2027-01-20,2
+Kurkure,Snacks,90,45,20,2027-02-15,1
+Haldiram Bhujia,Snacks,75,12,50,2027-03-25,0
+Uncle Chips,Snacks,80,15,20,2027-01-10,2
+Popcorn,Snacks,50,5,30,2027-02-05,0
+Bingo Mad Angles,Snacks,65,28,20,2027-03-15,1
+Coca Cola,Beverages,60,35,40,2027-06-15,0
+Frooti,Beverages,70,20,10,2027-05-20,0
+Amul Milk,Dairy,40,55,30,2026-12-18,1
+Amul Butter,Dairy,35,15,60,2027-01-25,0
+Tata Salt,Staples,90,22,25,2028-06-15,0
+Maggi,Noodles,110,48,15,2027-04-20,1
+
+
