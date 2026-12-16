@@ -3,7 +3,7 @@
 ## 1. Project Overview
 
 The Grocery Stock & Unsold Product Analyzer is a Python-based web application designed to help grocery stores monitor inventory, identify slow-moving products, and make better stock management decisions.
-
+The application helps identify slow-moving products, monitor expiry dates, track damaged stock, and generate inventory reports.
 The application analyzes product stock and sales data to generate useful inventory recommendations.
 
 ## 2. Problem Statement
@@ -39,6 +39,8 @@ This project provides a simple dashboard to analyze inventory and highlight prod
 - Smart stock recommendations.
 - Downloadable CSV report.
 - Basic input data validation.
+- Expiry Tracking: Identifies expired products and products expiring within the next 7 days.
+- Damaged Stock Tracking: Records damaged product quantities and calculates available stock.
 
 ## 6. Project Structure
 
