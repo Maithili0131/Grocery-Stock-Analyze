@@ -3,7 +3,9 @@
 ## 1. Project Overview
 
 The Grocery Stock & Unsold Product Analyzer is a Python-based web application designed to help grocery stores monitor inventory, identify slow-moving products, and make better stock management decisions.
+
 The application helps identify slow-moving products, monitor expiry dates, track damaged stock, and generate inventory reports.
+
 The application analyzes product stock and sales data to generate useful inventory recommendations.
 
 ## 2. Problem Statement
@@ -51,7 +53,16 @@ Grocery-Stock-Analyzer/
 ├── products.csv
 ├── test_logic.py
 ├── requirements.txt
-└── README.md
+├── README.md
+│
+└── screenshots/
+    ├── dashboard.png
+    ├── product_inventory.png
+    ├── smart_recommendations.png
+    ├── download_report.png
+    ├── expiry_tracking.png
+    ├── damaged_stock.png
+    └── .gitkeep
 ```
 
 ## 7. Installation and Execution
@@ -106,15 +117,42 @@ python test_logic.py
 
 The project includes 20 grocery product records covering biscuits, snacks, beverages, dairy, staples, and noodles. Each record contains product name, category, available stock, units sold over the last 7 days, and price.
 
-## 11. Future Enhancements
+The dataset also includes expiry dates and damaged stock quantities for testing the additional inventory features.
+
+## 11. Screenshots
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### Product Inventory
+
+![Product Inventory](screenshots/product_inventory.png)
+
+### Smart Recommendations
+
+![Smart Recommendations](screenshots/smart_recommendations.png)
+
+### Download Report
+
+![Download Report](screenshots/download_report.png)
+
+### Expiry Tracking
+
+![Expiry Tracking](screenshots/expiry_tracking.png)
+
+### Damaged Stock
+
+![Damaged Stock](screenshots/damaged_stock.png)
+
+## 12. Future Enhancements
 
 - Connect to a real grocery store inventory database.
-- Add product expiry-date tracking.
 - Generate automatic stock alerts.
 - Add sales trend analysis.
 - Integrate machine learning for demand prediction.
 
-## 12. Author
+## 13. Author
 
 **Maithili Madhavi**
 
