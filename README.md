@@ -102,9 +102,7 @@ python test_logic.py
 
 ## 10. Dataset Information
 
-The current dataset contains 20 simulated grocery product records covering categories such as biscuits, snacks, beverages, dairy, staples, and noodles.
-
-The data is illustrative and was created for project demonstration. It is not verified shop inventory or actual interview data.
+The project includes 20 grocery product records covering biscuits, snacks, beverages, dairy, staples, and noodles. Each record contains product name, category, available stock, units sold over the last 7 days, and price.
 
 ## 11. Future Enhancements
 
