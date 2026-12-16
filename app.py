@@ -1,8 +1,7 @@
 
 import streamlit as st
 import pandas as pd
-
-# ---------------- PAGE CONFIGURATION ----------------
+from datetime import date
 
 st.set_page_config(
     page_title="Grocery Stock Analyzer",
@@ -10,250 +9,223 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- CUSTOM DESIGN ----------------
+st.title("🛒 Grocery Stock & Unsold Product Analyzer")
+st.write("Analyze grocery inventory, slow-moving products, expiry dates and damaged stock.")
 
-st.markdown("""
-<style>
-.main {
-    background-color: #f7f9fc;
-}
-.block-container {
-    padding-top: 2rem;
-}
-[data-testid="stMetric"] {
-    background-color: white;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
-}
-</style>
-""", unsafe_allow_html=True)
+# Load dataset
+@st.cache_data
+def load_data():
+    df = pd.read_csv("products.csv")
 
-# ---------------- LOAD DATA ----------------
+    required_columns = [
+        "Product", "Category", "Stock",
+        "Units_Sold_7_Days", "Price",
+        "Expiry_Date", "Damaged_Units"
+    ]
 
-df = pd.read_csv("products.csv")
+    missing = [col for col in required_columns if col not in df.columns]
+    if missing:
+        raise ValueError(f"Missing columns: {', '.join(missing)}")
 
-# Validate product data
-required_columns = [
-    "Product",
-    "Category",
-    "Stock",
-    "Units_Sold_7_Days",
-    "Price"
-]
+    if df[required_columns].isnull().any().any():
+        raise ValueError("Dataset contains empty required values.")
 
-missing_columns = [
-    col for col in required_columns
-    if col not in df.columns
-]
+    numeric_columns = [
+        "Stock", "Units_Sold_7_Days", "Price", "Damaged_Units"
+    ]
 
-if missing_columns:
-    st.error(f"Missing columns: {missing_columns}")
+    for col in numeric_columns:
+        df[col] = pd.to_numeric(df[col], errors="raise")
+
+    if (df[numeric_columns] < 0).any().any():
+        raise ValueError("Negative values are not allowed.")
+
+    if (df["Damaged_Units"] > df["Stock"]).any():
+        raise ValueError("Damaged units cannot exceed total stock.")
+
+    df["Expiry_Date"] = pd.to_datetime(
+        df["Expiry_Date"], errors="coerce"
+    )
+
+    if df["Expiry_Date"].isnull().any():
+        raise ValueError("Invalid expiry date found.")
+
+    return df
+
+
+try:
+    df = load_data()
+except Exception as e:
+    st.error(f"Dataset error: {e}")
     st.stop()
 
-if df[required_columns].isnull().any().any():
-    st.error("Some required product fields are missing.")
-    st.stop()
+# Calculate inventory information
+today = pd.Timestamp(date.today())
 
-if (df[["Stock", "Units_Sold_7_Days", "Price"]] < 0).any().any():
-    st.error("Stock, sales and price cannot be negative.")
-    st.stop()
-
-
+df["Available_Stock"] = df["Stock"] - df["Damaged_Units"]
 df["Average_Daily_Sales"] = df["Units_Sold_7_Days"] / 7
 
 df["Days_of_Stock"] = (
-    df["Stock"] /
-    df["Average_Daily_Sales"].replace(0, float("nan"))
+    df["Available_Stock"] / df["Average_Daily_Sales"].replace(0, float("nan"))
 )
 
-df["Status"] = df["Units_Sold_7_Days"].apply(
+df["Days_To_Expiry"] = (df["Expiry_Date"] - today).dt.days
+
+df["Expiry_Status"] = df["Days_To_Expiry"].apply(
+    lambda days: "Expired" if days < 0
+    else "Expiring Soon" if days <= 7
+    else "Safe"
+)
+
+df["Movement_Status"] = df["Units_Sold_7_Days"].apply(
     lambda sales: "Slow Moving" if sales < 15 else "Good Moving"
 )
 
-# ---------------- RECOMMENDATION LOGIC ----------------
-
 def get_recommendation(row):
-
+    if row["Expiry_Status"] == "Expired":
+        return "Expired Product"
+    if row["Damaged_Units"] > 0:
+        return "Check Damaged Stock"
+    if row["Expiry_Status"] == "Expiring Soon":
+        return "Sell Before Expiry"
     if row["Units_Sold_7_Days"] == 0:
         return "No Recent Sales"
-
-    elif row["Days_of_Stock"] > 30:
+    if row["Days_of_Stock"] > 30:
         return "Excess Stock"
-
-    elif row["Days_of_Stock"] < 7:
+    if row["Days_of_Stock"] < 7:
         return "Low Stock"
+    return "Healthy Stock"
 
-    else:
-        return "Healthy Stock"
+df["Recommendation"] = df.apply(get_recommendation, axis=1)
 
+# Dashboard metrics
+st.header("📊 Inventory Dashboard")
 
-df["Recommendation"] = df.apply(
-    get_recommendation,
-    axis=1
-)
+col1, col2, col3, col4 = st.columns(4)
 
-# ---------------- SIDEBAR ----------------
+col1.metric("Total Products", len(df))
+col2.metric("Total Stock", int(df["Stock"].sum()))
+col3.metric("Slow Moving Products", int((df["Movement_Status"] == "Slow Moving").sum()))
+col4.metric("Good Moving Products", int((df["Movement_Status"] == "Good Moving").sum()))
 
-st.sidebar.title("🛒 Grocery Analyzer")
-st.sidebar.write("Inventory Management System")
+col5, col6, col7 = st.columns(3)
 
-page = st.sidebar.radio(
-    "Navigation",
-    [
-        "Dashboard",
-        "Product Inventory",
-        "Smart Recommendations",
-        "Download Report"
+col5.metric("Expired Products", int((df["Expiry_Status"] == "Expired").sum()))
+col6.metric("Expiring Soon", int((df["Expiry_Status"] == "Expiring Soon").sum()))
+col7.metric("Damaged Units", int(df["Damaged_Units"].sum()))
+
+st.divider()
+
+# Search and filters
+st.header("🔍 Search and Filter Products")
+
+search = st.text_input("Search by product name")
+
+categories = ["All"] + sorted(df["Category"].unique().tolist())
+selected_category = st.selectbox("Select Category", categories)
+
+filtered_df = df.copy()
+
+if search:
+    filtered_df = filtered_df[
+        filtered_df["Product"].str.contains(search, case=False, na=False)
     ]
+
+if selected_category != "All":
+    filtered_df = filtered_df[
+        filtered_df["Category"] == selected_category
+    ]
+
+# Inventory table
+st.subheader("📦 Product Inventory")
+
+st.dataframe(
+    filtered_df,
+    use_container_width=True,
+    hide_index=True
 )
 
-st.sidebar.divider()
-st.sidebar.caption("Grocery Stock Analyzer | Version 2.0")
+# Charts
+st.header("📈 Inventory Analysis")
 
-# ---------------- DASHBOARD ----------------
+chart_col1, chart_col2 = st.columns(2)
 
-if page == "Dashboard":
+with chart_col1:
+    st.subheader("Stock by Category")
+    stock_chart = df.groupby("Category")["Stock"].sum()
+    st.bar_chart(stock_chart)
 
-    st.title("📊 Inventory Dashboard")
-    st.write("Monitor grocery stock and product sales.")
+with chart_col2:
+    st.subheader("Weekly Sales by Product")
+    sales_chart = df.set_index("Product")["Units_Sold_7_Days"]
+    st.bar_chart(sales_chart)
 
-    col1, col2, col3 = st.columns(3)
+# Recommendations
+st.header("💡 Smart Recommendations")
 
-    col1.metric("Total Products", len(df))
-    col2.metric("Total Stock", int(df["Stock"].sum()))
-    col3.metric(
-        "Slow Moving Products",
-        int((df["Status"] == "Slow Moving").sum())
-    )
+recommendation_counts = df["Recommendation"].value_counts()
 
-    st.divider()
+st.bar_chart(recommendation_counts)
 
-    st.subheader("📈 Stock Overview")
+st.dataframe(
+    df[[
+        "Product",
+        "Stock",
+        "Available_Stock",
+        "Damaged_Units",
+        "Days_To_Expiry",
+        "Expiry_Status",
+        "Movement_Status",
+        "Recommendation"
+    ]],
+    use_container_width=True,
+    hide_index=True
+)
 
-    chart_data = df.set_index("Product")[["Stock"]]
-    st.bar_chart(chart_data)
+# Expiry tracking
+st.header("⏳ Expiry Tracking")
 
-    st.subheader("📦 Category Overview")
+expired = df[df["Expiry_Status"] == "Expired"]
+expiring = df[df["Expiry_Status"] == "Expiring Soon"]
 
-    category_data = df.groupby("Category")["Stock"].sum()
-    st.bar_chart(category_data)
+st.subheader("Expired Products")
+if expired.empty:
+    st.success("No expired products found.")
+else:
+    st.error(f"{len(expired)} product(s) have expired.")
+    st.dataframe(expired[["Product", "Stock", "Expiry_Date"]], hide_index=True)
 
-# ---------------- PRODUCT INVENTORY ----------------
+st.subheader("Products Expiring Within 7 Days")
+if expiring.empty:
+    st.success("No products expiring within 7 days.")
+else:
+    st.warning(f"{len(expiring)} product(s) need attention.")
+    st.dataframe(expiring[["Product", "Stock", "Expiry_Date", "Days_To_Expiry"]], hide_index=True)
 
-elif page == "Product Inventory":
+# Damaged stock
+st.header("📦 Damaged Stock Tracking")
 
-    st.title("📦 Product Inventory")
-    st.write("Search and filter grocery products.")
+damaged = df[df["Damaged_Units"] > 0]
 
-    col1, col2 = st.columns(2)
-
-    with col1:
-        category = st.selectbox(
-            "Select Category",
-            ["All"] + sorted(df["Category"].unique().tolist())
-        )
-
-    with col2:
-        search = st.text_input("Search Product")
-
-    filtered_df = df.copy()
-
-    if category != "All":
-        filtered_df = filtered_df[
-            filtered_df["Category"] == category
-        ]
-
-    if search:
-        filtered_df = filtered_df[
-            filtered_df["Product"].str.contains(
-                search, case=False, na=False
-            )
-        ]
-
+if damaged.empty:
+    st.success("No damaged stock recorded.")
+else:
+    st.warning(f"Total damaged units: {int(damaged['Damaged_Units'].sum())}")
     st.dataframe(
-        filtered_df,
-        use_container_width=True,
+        damaged[["Product", "Stock", "Damaged_Units", "Available_Stock"]],
         hide_index=True
     )
 
-    st.caption(f"Showing {len(filtered_df)} products")
+# Download report
+st.header("📥 Download Inventory Report")
 
-# ---------------- SMART RECOMMENDATIONS ----------------
+report = filtered_df.to_csv(index=False).encode("utf-8")
 
-elif page == "Smart Recommendations":
+st.download_button(
+    label="Download CSV Report",
+    data=report,
+    file_name="grocery_inventory_report.csv",
+    mime="text/csv"
+)
 
-    st.title("🧠 Smart Inventory Recommendations")
-    st.write("Identify products that require inventory attention.")
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    col1.metric(
-        "No Recent Sales",
-        int((df["Recommendation"] == "No Recent Sales").sum())
-    )
-
-    col2.metric(
-        "Excess Stock",
-        int((df["Recommendation"] == "Excess Stock").sum())
-    )
-
-    col3.metric(
-        "Low Stock",
-        int((df["Recommendation"] == "Low Stock").sum())
-    )
-
-    col4.metric(
-        "Healthy Stock",
-        int((df["Recommendation"] == "Healthy Stock").sum())
-    )
-
-    st.divider()
-
-    st.subheader("📋 Recommended Actions")
-
-    st.dataframe(
-        df[
-            [
-                "Product",
-                "Stock",
-                "Units_Sold_7_Days",
-                "Days_of_Stock",
-                "Recommendation"
-            ]
-        ],
-        use_container_width=True,
-        hide_index=True
-    )
-
-# ---------------- DOWNLOAD REPORT ----------------
-
-elif page == "Download Report":
-
-    st.title("📥 Download Inventory Report")
-    st.write("Export your inventory analysis for future reference.")
-
-    report = df[
-        [
-            "Product",
-            "Category",
-            "Stock",
-            "Units_Sold_7_Days",
-            "Average_Daily_Sales",
-            "Days_of_Stock",
-            "Status",
-            "Recommendation"
-        ]
-    ]
-
-    csv_data = report.to_csv(index=False).encode("utf-8")
-
-    st.download_button(
-        label="📥 Download CSV Report",
-        data=csv_data,
-        file_name="grocery_inventory_report.csv",
-        mime="text/csv"
-    )
-
-    st.subheader("Report Preview")
-    st.dataframe(report, use_container_width=True, hide_index=True)
+st.caption("Note: Recommendations are based on the inventory rules defined in this application.")
