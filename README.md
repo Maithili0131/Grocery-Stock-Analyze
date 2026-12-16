@@ -151,8 +151,13 @@ The dataset also includes expiry dates and damaged stock quantities for testing 
 - Generate automatic stock alerts.
 - Add sales trend analysis.
 - Integrate machine learning for demand prediction.
+## 13.Project Demonstration
 
-## 13. Author
+Watch the 3-minute project demonstration:
+
+[**Click here to watch the Grocery Stock Analyzer Demo**](https://drive.google.com/file/d/1Aj3SlOpRVBs9lJNjHnwCKwHQxv1gQn4I/view?usp=sharing)
+
+## 14. Author
 
 **Maithili Madhavi**
 
