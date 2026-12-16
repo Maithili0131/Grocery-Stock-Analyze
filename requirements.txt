@@ -1,0 +1,96 @@
+streamlit
+pandas
+# Grocery Stock & Unsold Product Analyzer
+
+## Overview
+The Grocery Stock & Unsold Product Analyzer is a Python-based inventory management application designed to help small grocery stores monitor product stock, identify slow-moving items and make better inventory decisions.
+
+## Problem Statement
+Small grocery shops may face difficulties tracking unsold products and maintaining appropriate stock levels. Excess inventory can block working capital, while insufficient inventory can lead to missed sales.
+
+## Objectives
+- Monitor grocery product inventory.
+- Identify slow-moving products.
+- Estimate remaining stock days using recent sales.
+- Detect excess and low stock.
+- Provide inventory recommendations.
+- Export inventory reports as CSV.
+
+## Technologies Used
+- Python
+- Pandas
+- Streamlit
+
+## Features
+1. Interactive inventory dashboard.
+2. Product search and category filters.
+3. Stock visualization.
+4. Slow-moving product identification.
+5. Smart inventory recommendations.
+6. CSV report download.
+7. Input data validation.
+8. Automated tests for recommendation logic.
+
+## Project Structure
+
+Grocery-Stock-Analyzer/
+├── app.py
+├── products.csv
+├── test_logic.py
+├── requirements.txt
+├── README.md
+└── app_backup.py
+
+
+## Installation
+
+Clone the repository:
+
+
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd Grocery-Stock-Analyzer
+
+
+Install dependencies:
+
+
+pip install -r requirements.txt
+
+
+Run the application:
+
+streamlit run app.py
+
+
+Run automated tests:
+
+python test_logic.py
+
+
+## Inventory Logic
+The application calculates average daily sales using the previous seven days of sales.
+
+Estimated Days of Stock = Current Stock / Average Daily Sales.
+
+Products are categorized using these initial rules:
+- No Recent Sales: Zero sales in seven days.
+- Excess Stock: More than 30 estimated days of stock.
+- Low Stock: Fewer than 7 estimated days of stock.
+- Healthy Stock: Between 7 and 30 estimated days of stock.
+
+## Testing
+Automated tests check the four inventory recommendation categories.
+
+## Data Note
+The current development dataset contains illustrative sample records. It must be replaced or supplemented with genuine fieldwork data before final submission.
+
+## Future Scope
+- Product expiry tracking.
+- Sales forecasting.
+- Inventory database integration.
+- Automatic low-stock notifications.
+
+## Author
+Maithili Madhavi
+
+B.E. Computer Engineering, 2027 Batch

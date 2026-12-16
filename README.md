@@ -1,0 +1,123 @@
+# Grocery Stock & Unsold Product Analyzer
+
+## 1. Project Overview
+
+The Grocery Stock & Unsold Product Analyzer is a Python-based web application designed to help grocery stores monitor inventory, identify slow-moving products, and make better stock management decisions.
+
+The application analyzes product stock and sales data to generate useful inventory recommendations.
+
+## 2. Problem Statement
+
+Small grocery stores may face difficulties identifying products that are not selling regularly. Excess stock can occupy storage space and increase the risk of products remaining unsold.
+
+This project provides a simple dashboard to analyze inventory and highlight products that may need attention.
+
+## 3. Objectives
+
+- Monitor grocery product inventory.
+- Identify slow-moving and good-moving products.
+- Calculate average daily sales.
+- Estimate the number of days current stock may last.
+- Generate inventory recommendations.
+- Allow users to download an inventory analysis report.
+
+## 4. Technologies Used
+
+- Python
+- Streamlit
+- Pandas
+- CSV
+
+## 5. Features
+
+- Interactive dashboard.
+- Total product and stock overview.
+- Product inventory table.
+- Product search and category filters.
+- Inventory charts.
+- Slow-moving product identification.
+- Smart stock recommendations.
+- Downloadable CSV report.
+- Basic input data validation.
+
+## 6. Project Structure
+
+```text
+Grocery-Stock-Analyzer/
+│
+├── app.py
+├── products.csv
+├── test_logic.py
+├── requirements.txt
+└── README.md
+```
+
+## 7. Installation and Execution
+
+### Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run the application
+
+```bash
+streamlit run app.py
+```
+
+## 8. Inventory Analysis Logic
+
+The application calculates:
+
+**Average Daily Sales**
+
+Weekly Sales / 7
+
+**Days of Stock**
+
+Current Stock / Average Daily Sales
+
+**Product Status**
+
+- Slow Moving: Weekly sales below 15 units.
+- Good Moving: Weekly sales of 15 units or more.
+
+**Stock Recommendations**
+
+- No Recent Sales
+- Excess Stock
+- Low Stock
+- Healthy Stock
+
+## 9. Testing
+
+The recommendation logic is tested using Python assertions.
+
+Run the tests:
+
+```bash
+python test_logic.py
+```
+
+## 10. Dataset Information
+
+The current dataset contains 20 simulated grocery product records covering categories such as biscuits, snacks, beverages, dairy, staples, and noodles.
+
+The data is illustrative and was created for project demonstration. It is not verified shop inventory or actual interview data.
+
+## 11. Future Enhancements
+
+- Connect to a real grocery store inventory database.
+- Add product expiry-date tracking.
+- Generate automatic stock alerts.
+- Add sales trend analysis.
+- Integrate machine learning for demand prediction.
+
+## 12. Author
+
+**Maithili Madhavi**
+
+B.E. Computer Engineering  
+A. C. Patil College of Engineering  
+2027 Batch
